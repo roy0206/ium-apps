@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "name": "알람 울리기",
+  "description": "일정의 알람 시각이 되면 알림을 올리고, 다음 알람 시각을 정한다. 본체가 꺼져 있던 동안의 알람은 1시간 안의 것만 「놓친 알람」으로 알린다.",
+  "callers": ["routine"],
+  "approval": "none",
+  "model": null,
+  "input": {"type": "object", "additionalProperties": false},
+  "output": {
+    "type": "object",
+    "required": ["notified", "next_run_at"],
+    "properties": {
+      "notified": {"type": "integer", "minimum": 0},
+      "next_run_at": {"type": ["string", "null"]},
+      "summary": {"type": "string"}
+    }
+  },
+  "uses": {"read": ["events"], "write": [], "secrets": [], "notify": true},
+  "limits": {"steps": 5, "visits": 2, "seconds": 60, "output_bytes": 16384},
+  "start": "ring",
+  "steps": {
+    "ring": {"kind": "code", "script": "alarm.py", "next": "end"}
+  }
+}

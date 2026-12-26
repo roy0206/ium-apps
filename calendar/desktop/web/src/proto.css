@@ -1,0 +1,306 @@
+/* ═══ 시안의 손 CSS — 배치(틀·칸·작업줄)와, antd 설정으로 닿지 않아 덧씌운 것 ═══════════════════════════
+ * 값은 `theme.js` 의 `cssVars` 가 뿌리에 얹은 `--p-*` 변수만 쓴다(frame 안까지 내려간다).
+ * 「덧씌움」이라고 적은 줄이 **antd token 으로 안 돼서 CSS 로 고친 자리**다 — 시안의 보고에 그 목록이 간다. */
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body, #root { height: 100%; margin: 0; }
+body { overflow: hidden; background: var(--p-shell); color: var(--p-ink); font-family: var(--p-font);
+       font-size: var(--p-fs-md); }
+h2, h3 { margin: 0; }
+.p-grow { flex: 1 1 auto; min-width: 0; }
+.p-root { height: 100%; }
+
+/* ── 틀: menu 줄 + 세 구역 + 작업줄 ──────────────────────────── */
+.p-desk { display: flex; flex-direction: column; height: 100vh; background: var(--p-shell); }
+
+/* menu 줄 — 24px, 내장 부분의 색(작업줄·그릇과 한 틀). 오른쪽 끝은 비운다. */
+.p-menubar { flex: none; display: flex; align-items: stretch; height: var(--p-menu-h); background: var(--p-shell);
+             padding: 0 var(--p-sp-1); }
+.p-mb { flex: none; border: 0; background: transparent; padding: 0 var(--p-sp-3); font: inherit; font-size: var(--p-fs-md);
+        line-height: var(--p-menu-h); color: var(--p-ink); cursor: default; border-radius: var(--p-r); }
+.p-mb:hover, .p-mb.open { background: var(--p-mid); }
+.p-mb.app { font-weight: 600; }
+/* 덧씌움: Dropdown 의 menu 줄 높이·여백(compact 에서도 줄 28px · 좌우 12px)을 menu 줄에 맞게 */
+.p-menu .ant-dropdown-menu-item, .p-menu .ant-dropdown-menu-submenu-title { padding: 2px 10px !important; }
+.p-menu .ant-dropdown-menu-item-extra { color: var(--p-ink-3); padding-left: 24px; font-size: var(--p-fs-sm); }
+.p-menu .ant-dropdown-menu-item-group-title { padding: 4px 10px 0 !important; font-size: var(--p-fs-sm); }
+.p-main { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; }
+.p-shell { flex: 1 1 auto; min-width: 0; height: 100%; }
+.p-shell > .ant-splitter-panel { overflow: hidden; }
+
+/* 막대 — 덧씌움: Splitter 의 막대는 선 굵기 1px + 잡는 폭 5px(token)이지만, 선 색·hover 강조색은 token 이 없다.
+   가운데 칸 사이는 `--p-divider`(1차보다 진하게). 슬롯과 가운데 사이는 선을 긋지 않는다 — 슬롯의 그릇(가라앉은 바탕의
+   테)이 그 경계다. 잡는 폭은 그대로 겹쳐서 넓다. */
+.ant-splitter-bar .ant-splitter-bar-dragger::after { display: none; }
+.p-split > .ant-splitter-bar .ant-splitter-bar-dragger::before { background: var(--p-divider) !important; }
+.p-shell > .ant-splitter-bar .ant-splitter-bar-dragger::before { background: transparent !important; }
+.ant-splitter-bar .ant-splitter-bar-dragger:hover::before,
+.ant-splitter-bar .ant-splitter-bar-dragger-active::before { background: var(--p-accent) !important; }
+
+/* 가운데 구역 — 칸들 + 작업줄. 작업줄은 이 구역의 아래(기본)·왼쪽·오른쪽 가장자리에만 선다. */
+.p-center { background: var(--p-frame); }
+.p-center-col { display: flex; height: 100%; min-width: 0; min-height: 0; }
+.p-frames { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; }
+.p-frames > .p-frame, .p-frames > .p-split { flex: 1 1 auto; min-width: 0; }
+.p-split { height: 100%; }
+.p-split-panel { overflow: hidden !important; }
+
+/* 양옆 슬롯 — 가라앉은 바탕의 **그릇**, 그 안에 칸이 얇은 테(`--p-slot-pad`)를 남기고 판으로 들어앉는다.
+   판의 테두리 1px(`--p-frame-edge`)은 어두운 바탕에서 판과 그릇의 차이가 작아 둘레를 또렷하게 하려고 둔다. */
+.p-slot { background: var(--p-shell); padding: var(--p-slot-pad) !important; display: flex; align-items: stretch; }
+.p-slot > .p-frame { flex: 1 1 auto; height: auto; min-width: 0; }
+.p-slot.folded { padding: 0 !important; }
+
+/* 접힌 슬롯의 칸은 내리지 않고 감춘다 — 펴면 앱의 상태(쓰던 글 등)가 그대로다. */
+.p-slot.folded > .p-frame { display: none; }
+.p-slot > .p-frame { border: 1px solid var(--p-frame-edge); border-radius: var(--p-r); }
+.p-slot > .p-frame.empty { background: transparent; border: 1px dashed var(--p-divider); }
+.p-slot > .p-frame.empty.dragging { border-color: var(--p-accent); background: var(--p-accent-bg); }
+/* 가운데와 슬롯이 맞닿는 쪽 — 가운데의 바깥 가장자리는 그릇의 테와 바로 맞닿는다(선을 더하지 않는다). */
+
+/* 접힌 슬롯 — 가장자리의 가는 그릇 띠. 누르면 펴지고, 끌고 있는 동안 놓을 자리로 강조된다. */
+.p-slot-folded { flex: none; width: 6px; border: 0; padding: 0; background: var(--p-shell); cursor: pointer; }
+.p-slot-folded:hover { background: var(--p-mid); }
+.p-slot-folded.drop { background: var(--p-accent); }
+
+/* ── 칸 ───────────────────────────────────────────────────── */
+.p-frame { position: relative; display: flex; flex-direction: column; height: 100%; min-width: 0; min-height: 0;
+           background: var(--p-frame); overflow: hidden; }
+/* 지금 쓰는 칸 — 안쪽 둘레에 강조색 1px 을 겹쳐 그린다(자리를 쓰지 않는다). 칸이 하나뿐이면 `on` 이 오지 않는다. */
+.p-frame::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 20;
+                  border-radius: inherit; box-shadow: none; }
+.p-frame.on::after { box-shadow: inset 0 0 0 1px var(--p-accent); }
+/* 작업줄 항목에 mouse 를 올렸을 때 — 그 칸이 어디인지 잠깐 강조 */
+.p-frame.hover::after { box-shadow: inset 0 0 0 2px var(--p-accent); background: var(--p-accent-bg); }
+.p-slot > .p-frame.on { border-color: var(--p-accent); }
+.p-slot > .p-frame.on::after { box-shadow: none; }
+.p-slot > .p-frame.hover { border-color: var(--p-accent); }
+
+.p-frame-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: var(--p-sp-2) var(--p-sp-3) var(--p-sp-3);
+                background: var(--p-frame); }
+.p-frame-body.bare { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.p-frame-empty { display: flex; align-items: center; justify-content: center; }
+.p-slot-empty { background: transparent; }
+.p-slot-empty .ant-empty-description { color: var(--p-ink-3); font-size: var(--p-fs-sm); }
+.p-empty-acts { display: flex; gap: var(--p-sp-1); justify-content: center; flex-wrap: wrap; }
+
+/* 끌어 놓을 자리 — 바깥 20%(지금 화면 `.pane-drop`), 가운데면 칸 전체 */
+.p-drop { position: absolute; background: var(--p-accent); opacity: .12; border: 1px solid var(--p-accent);
+          pointer-events: none; z-index: 80; }
+.p-drop.left { left: 0; top: 0; bottom: 0; width: 20%; }
+.p-drop.right { right: 0; top: 0; bottom: 0; width: 20%; }
+.p-drop.top { left: 0; right: 0; top: 0; height: 20%; }
+.p-drop.bottom { left: 0; right: 0; bottom: 0; height: 20%; }
+.p-drop.center { inset: 0; opacity: .08; }
+
+/* ── Dock — 가운데 구역 위에 떠 있는 앱 icon 묶음 (macOS dock) ─────────────────────
+   자리를 차지하지 않는다: 가운데 구역(`.p-center`)을 기준으로 겹쳐 서고, 칸들은 구역 끝까지 찬다. */
+.p-center { position: relative; }
+.p-dock { position: absolute; z-index: 40; display: flex; align-items: center; color: var(--p-ink-2);
+          transition: opacity .16s ease, transform .16s ease; }
+.p-dock.h { left: 50%; bottom: var(--p-dock-gap); transform: translateX(-50%); flex-direction: row;
+            max-width: 80%; height: var(--p-dock-h); padding: 0 var(--p-sp-1); }
+.p-dock.v { top: 50%; transform: translateY(-50%); flex-direction: column; max-height: 80%;
+            width: var(--p-dock-h); padding: var(--p-sp-1) 0; }
+.p-dock.left { left: var(--p-dock-gap); }
+.p-dock.right { right: var(--p-dock-gap); }
+/* 자동 숨김 — 짧은 fade + 그 가장자리 쪽으로 slide. 숨은 동안 누름을 가로채지 않는다. */
+.p-dock.away { opacity: 0; pointer-events: none; }
+.p-dock.h.away { transform: translate(-50%, 12px); }
+.p-dock.left.away { transform: translate(-12px, -50%); }
+.p-dock.right.away { transform: translate(12px, -50%); }
+
+.p-dock-scroll { display: flex; min-width: 0; min-height: 0; scrollbar-width: none; }
+.p-dock-scroll::-webkit-scrollbar { display: none; }
+.p-dock.h .p-dock-scroll { flex-direction: row; overflow-x: auto; overflow-y: hidden; }
+.p-dock.v .p-dock-scroll { flex-direction: column; overflow-y: auto; overflow-x: hidden; }
+/* 넘침 — 그쪽 끝을 옅게 흐린다(mask: 판이 있든 없든 같은 방식으로 아래 칸이 비친다) */
+.p-dock.h.ov-s .p-dock-scroll { mask-image: linear-gradient(to right, transparent, #000 18px); }
+.p-dock.h.ov-e .p-dock-scroll { mask-image: linear-gradient(to left, transparent, #000 18px); }
+.p-dock.h.ov-s.ov-e .p-dock-scroll { mask-image: linear-gradient(to right, transparent, #000 18px, #000 calc(100% - 18px), transparent); }
+.p-dock.v.ov-s .p-dock-scroll { mask-image: linear-gradient(to bottom, transparent, #000 18px); }
+.p-dock.v.ov-e .p-dock-scroll { mask-image: linear-gradient(to top, transparent, #000 18px); }
+.p-dock.v.ov-s.ov-e .p-dock-scroll { mask-image: linear-gradient(to bottom, transparent, #000 18px, #000 calc(100% - 18px), transparent); }
+
+/* 모습 ① glass — 묶음만 감싸는 반투명 판(blur), dock 답게 조금 둥근 모서리, 옅은 그림자 */
+.p-dock.glass { background: var(--p-dock-glass); border: 1px solid var(--p-dock-rim); border-radius: 9px;
+                box-shadow: var(--p-dock-shadow); backdrop-filter: blur(14px) saturate(1.4);
+                -webkit-backdrop-filter: blur(14px) saturate(1.4); }
+/* 모습 ② bare — 판 없이 icon 만. 아래에 어떤 내용이 깔려도 읽히게 icon 에 바탕색의 후광 + 옅은 그림자 */
+.p-dock.bare .p-bi-ico, .p-dock.bare .p-dock-start .anticon { filter: var(--p-dock-halo); }
+
+.p-dock-start { flex: none; border-radius: 6px !important; color: var(--p-ink-2) !important;
+                width: 32px !important; height: 30px !important; }
+.p-dock-start:hover { background: var(--p-hover) !important; }
+
+/* icon 하나 — 보이는 앱은 밑줄(세로면 칸 쪽 옆줄), 지금 쓰는 칸의 앱은 강조색. 여럿이면 어깨에 작은 수. */
+.p-bi { position: relative; flex: none; display: flex; align-items: center; justify-content: center;
+        width: 32px; height: 30px; border-radius: 6px; color: var(--p-ink-2); cursor: pointer; user-select: none; }
+.p-bi:hover { background: var(--p-hover); color: var(--p-ink); }
+.p-bi-ico { font-size: 16px; color: var(--p-ink-2); }
+.p-bi.shown .p-bi-ico { color: var(--p-ink); }
+.p-bi.on .p-bi-ico { color: var(--p-accent); }
+.p-bi-n { position: absolute; top: 1px; right: 2px; min-width: 12px; height: 12px; padding: 0 3px; border-radius: 6px;
+          background: var(--p-ink-3); color: var(--p-frame); font-size: 9px; line-height: 12px; text-align: center;
+          font-weight: 600; }
+.p-bi.on .p-bi-n { background: var(--p-accent); color: #fff; }
+.p-bi.shown::after { content: ''; position: absolute; background: var(--p-ink-3); border-radius: 2px; }
+.p-bi.on::after { background: var(--p-accent); }
+.p-dock.h .p-bi.shown::after { left: 11px; right: 11px; bottom: 1px; height: 2px; }
+.p-dock.v .p-bi.shown::after { top: 9px; bottom: 9px; width: 2px; }
+.p-dock.left .p-bi.shown::after { right: 1px; }
+.p-dock.right .p-bi.shown::after { left: 1px; }
+.p-bi:focus-visible { outline: 1px solid var(--p-accent); outline-offset: -1px; }
+
+/* 여럿 열린 앱의 목록(떠 있는 상자) — 줄마다 이름 · ✕. 끄는 동안은 상자를 비켜 칸이 보이게 한다. */
+.p-bl { min-width: 180px; display: flex; flex-direction: column; }
+.p-bl-row { display: flex; align-items: center; gap: var(--p-sp-2); padding: 0 0 0 var(--p-sp-2); height: 26px;
+            border-radius: var(--p-r); cursor: pointer; color: var(--p-ink-2); }
+.p-bl-row:hover { background: var(--p-hover); color: var(--p-ink); }
+.p-bl-row.shown { color: var(--p-ink); }
+.p-bl-row.on .p-bi-ico { color: var(--p-accent); }
+.p-bl-nm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-bl-x { color: var(--p-ink-3) !important; visibility: hidden; }
+.p-bl-row:hover .p-bl-x { visibility: visible; }
+.p-bl-pop.dragging { opacity: 0; pointer-events: none; }
+
+/* menu 줄 오른쪽 끝 — 진행 중인 일 · 알림 종(24px 안) */
+.p-mb-tray { flex: none; display: flex; align-items: center; gap: var(--p-sp-0-5); padding-right: var(--p-sp-1); }
+.p-mb-btn { height: 22px !important; width: 26px !important; color: var(--p-ink-2) !important; }
+.p-work { flex: none; display: flex; align-items: center; gap: var(--p-sp-2); height: 22px; padding: 0 var(--p-sp-2);
+          border: 0; border-radius: var(--p-r); background: transparent; color: var(--p-ink-2); font: inherit;
+          font-size: var(--p-fs-sm); cursor: pointer; max-width: 280px; }
+.p-work:hover { background: var(--p-mid); }
+.p-work .p-wk-name { flex: none; max-width: 150px; }
+.p-work .p-wk-bar.ant-progress { flex: 0 0 48px; width: 48px; }  /* 덧씌움: Progress 의 width:100% 가 단추의 내용 폭 셈에서 빠져 단추가 좁게 잡혔다 */
+
+.p-dense { border-collapse: collapse; width: 100%; font-size: var(--p-fs-md); }
+.p-dense td { padding: 2px 6px; border-bottom: 1px solid var(--p-line); white-space: nowrap; }
+.p-dense td:nth-child(2) { width: 100%; }
+.p-dense td:nth-child(n+3) { color: var(--p-ink-3); font-size: var(--p-fs-sm); }
+
+/* ── 프로젝트 앱 ─────────────────────────────────────────── */
+.p-sec-head, .p-head { display: flex; align-items: center; gap: var(--p-sp-2); min-height: var(--p-ctl); }
+.p-sec-title, .p-head-title {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--p-sp-1);
+  font-size: var(--p-fs-md); font-weight: 600; line-height: 1.3;
+}
+.p-app-projects .p-sec-title { color: var(--p-ink-2); }
+.p-head.l2 .p-head-title { font-size: 14px; }
+.p-sec-n { font-size: var(--p-fs-sm); font-weight: 400; color: var(--p-ink-3); font-variant-numeric: tabular-nums; }
+.p-sec-acts, .p-head-acts { flex: none; display: flex; align-items: center; gap: var(--p-sp-1); }
+.p-app-projects .p-sec-acts .ant-btn { color: var(--p-ink-3); }
+/* 프로젝트 나무 — 덧씌움: 줄 끝의 옅은 시각(메타)을 오른쪽 끝에 세우려면 제목 칸을 늘려야 한다. */
+.p-tree.ant-tree { background: transparent; }
+.p-tree .ant-tree-node-content-wrapper { display: flex; align-items: center; min-width: 0; }
+.p-tree .ant-tree-title { flex: 1 1 auto; min-width: 0; }
+.p-tree .ant-tree-iconEle { color: var(--p-ink-2); margin-right: var(--p-sp-1); }
+.p-row { display: flex; align-items: baseline; gap: var(--p-sp-2); min-width: 0; }
+.p-row-nm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-row-meta { flex: none; color: var(--p-ink-3); font-size: var(--p-fs-sm); font-variant-numeric: tabular-nums; }
+.p-group .p-row-nm { color: var(--p-ink-2); font-weight: 500; }
+.p-archived { justify-content: flex-start !important; color: var(--p-ink-3) !important; font-size: var(--p-fs-sm) !important;
+              margin-top: var(--p-sp-2); }
+
+/* ── 이음 앱(껍데기) ─────────────────────────────────────── */
+.p-app-eum { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.p-eum-ctx { position: absolute; top: var(--p-sp-1); right: var(--p-sp-2); z-index: 1;
+             color: var(--p-ink-3); font-size: var(--p-fs-sm); white-space: nowrap; }
+.p-eum-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--p-sp-3); }
+.p-eum-scroll .p-empty-line { text-align: center; padding-top: 48px; }
+.p-eum-foot { flex: none; padding: 0 var(--p-sp-2) var(--p-sp-2); }
+.p-eum-actrow { display: flex; align-items: center; gap: var(--p-sp-1); padding-bottom: var(--p-sp-1); }
+.p-eum-actrow .ant-btn { color: var(--p-ink-2); }
+.p-eum-tab.on { border-color: var(--p-line-focus) !important; }
+.p-composer { border: 1px solid var(--p-line-strong); border-radius: var(--p-r); background: var(--p-frame); padding: var(--p-sp-1); }
+.p-composer-acts { display: flex; align-items: center; }
+.p-empty-line { margin: 0; padding: var(--p-sp-2) 0; color: var(--p-ink-3); font-size: var(--p-fs-md); }
+
+/* ── 앱 격자 · 종 · 메뉴 · 단축키 ─────────────────────────── */
+.p-apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--p-sp-0-5); width: 228px; }
+.p-app { display: flex; flex-direction: column; align-items: center; gap: var(--p-sp-1); min-width: 0;
+         padding: var(--p-sp-2) 0; border: 0; border-radius: var(--p-r); background: transparent;
+         color: var(--p-ink-2); cursor: pointer; font: inherit; }
+.p-app:hover:not(:disabled) { background: var(--p-hover); color: var(--p-ink); }
+.p-app:disabled { cursor: default; opacity: .4; }
+.p-app-ico { font-size: 18px; }
+.p-app-nm { font-size: var(--p-fs-sm); color: var(--p-ink-3); }
+.p-apps-more { grid-column: 1 / -1; justify-content: flex-start !important; color: var(--p-ink-3) !important;
+               border-top: 1px solid var(--p-line) !important; border-radius: 0 !important; }
+.p-bell-head { display: flex; align-items: center; justify-content: space-between; gap: var(--p-sp-3); }
+.p-bell { width: 300px; }
+.p-bell-all { border-top: 1px solid var(--p-line) !important; border-radius: 0 !important; color: var(--p-accent) !important; }
+/* 덧씌움: Popover 의 안쪽 여백(compact 에서도 12px)과 제목 아래 여백 */
+.p-pop .ant-popover-container { padding: var(--p-sp-2) !important; }
+.p-pop .ant-popover-title { margin-bottom: var(--p-sp-1) !important; }
+.p-keys { border-collapse: collapse; width: 100%; font-size: var(--p-fs-md); }
+.p-keys td { padding: 3px 0; vertical-align: top; }
+.p-keys td:first-child { white-space: nowrap; padding-right: var(--p-sp-3); }
+.p-keys kbd { font-family: inherit; font-size: var(--p-fs-sm); color: var(--p-ink-2); background: var(--p-surface-3);
+              border: 1px solid var(--p-line-strong); border-radius: var(--p-r); padding: 0 4px; }
+
+/* ── 진행 중인 일의 목록(떠 있는 상자 안) ─────────────────── */
+.p-wk-list { min-width: 360px; }
+.p-wk-row { display: flex; align-items: center; gap: var(--p-sp-2); padding: var(--p-sp-0-5) 0; font-size: var(--p-fs-sm); }
+.p-wk-name { flex: 0 1 auto; max-width: 60%; color: var(--p-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-wk-bar.ant-progress { flex: 0 1 140px; min-width: 24px; margin: 0 !important; line-height: 1; }
+.p-wk-rest { flex: 0 1 auto; min-width: 0; color: var(--p-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-wk-more { flex: none; color: var(--p-ink-3); padding: 0 var(--p-sp-1); border: 1px solid var(--p-line); border-radius: 999px; }
+
+/* ── 공용 작은 부품(ui.jsx) ─────────────────────────────── */
+.p-tip { color: var(--p-ink-3); font-size: 12px; cursor: help; }
+.p-tip-list { margin: 0; padding-left: 14px; font-size: var(--p-fs-sm); }
+.p-ls { list-style: none; margin: 0; padding: 0; }
+.p-ls-row { border-radius: var(--p-r); }
+.p-ls-row.is-open { cursor: pointer; }
+.p-ls-row.is-open:hover { background: var(--p-hover); }
+.p-ls-self { display: flex; align-items: center; gap: var(--p-sp-2); padding: var(--p-sp-0-5) var(--p-sp-2); min-height: var(--p-ctl); }
+.p-ls-ico { flex: none; display: flex; color: var(--p-ink-2); }
+.p-ls-row.t-warn .p-ls-ico { color: var(--p-warn); }
+.p-ls-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.p-ls-meta { flex: none; display: inline-flex; align-items: center; gap: var(--p-sp-1); color: var(--p-ink-3);
+             font-size: var(--p-fs-sm); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.p-ls-meta .ant-tag { margin: 0; }
+.p-ls-acts { flex: none; display: inline-flex; align-items: center; gap: var(--p-sp-0-5); visibility: hidden; }
+.p-ls-row:hover .p-ls-acts, .p-ls-row:focus-within .p-ls-acts { visibility: visible; }
+.p-ls-sub { padding: 0 var(--p-sp-2) var(--p-sp-0-5) calc(var(--p-sp-2) + 14px + var(--p-sp-2));
+            font-size: var(--p-fs-sm); line-height: 1.3; color: var(--p-ink-3); }
+.p-error { display: block; font-size: var(--p-fs-md); margin: var(--p-sp-1) 0; }
+.p-meta { margin: 0 0 var(--p-sp-2); color: var(--p-ink-2); font-size: var(--p-fs-sm); }
+.p-modal-acts { display: flex; align-items: center; gap: var(--p-sp-2); }
+.p-btnrow { display: flex; align-items: center; gap: var(--p-sp-2); }
+
+/* ═══ 칸 경계 모양 — `?edge=` 네 안 (R: 「프레임들이 더 별로가되가고 있어. 차라리 약간의 페이드? 나 이너 그림자를」) ═══
+ * 모두 칸 **안쪽**에 겹쳐 그린다(`.p-frame::after` — 자리를 쓰지 않고, 누름을 가로채지 않는다). 공백(틈)은 없다.
+ *   line    3차 그대로(견줄 기준): 칸 사이 1px 선 · 지금 쓰는 칸 강조색 1px 둘레
+ *   shadow  칸마다 안쪽 가장자리의 옅은 그림자 — 이웃한 두 칸의 그림자가 만나 경계가 「골」로 읽힌다. 칸 사이 선 없음.
+ *           지금 쓰는 칸은 그림자를 걷어 밝게 떠오르고, 둘레에 아주 옅은 강조색 빛이 남는다
+ *   fade    지금 쓰지 않는 칸에 아주 옅은 막(글자 대비는 지킨다), 칸 가장자리에 짧은 그늘(4px). 지금 쓰는 칸은 온전한 밝기
+ *   both    둘을 약하게 — 모든 칸에 옅은 안쪽 그림자, 쓰지 않는 칸은 더 옅은 막
+ * 어두운 바탕에서는 어두운 그림자가 묻히므로 값을 따로 잡는다(`--p-sh-*` — theme.js). */
+.edge-shadow .p-split > .ant-splitter-bar .ant-splitter-bar-dragger::before,
+.edge-fade .p-split > .ant-splitter-bar .ant-splitter-bar-dragger::before,
+.edge-both .p-split > .ant-splitter-bar .ant-splitter-bar-dragger::before { background: transparent !important; }
+.edge-shadow .p-frame::after { box-shadow: var(--p-sh-inset); }
+.edge-shadow .p-frame.on::after { box-shadow: var(--p-sh-active); }
+.edge-fade .p-frame::after { box-shadow: var(--p-sh-edge); }
+.edge-fade .p-frame:not(.on)::after { background: var(--p-veil); }
+.edge-fade .p-frame.on::after { box-shadow: var(--p-sh-edge); }
+.edge-both .p-frame::after { box-shadow: var(--p-sh-soft); }
+.edge-both .p-frame:not(.on)::after { background: var(--p-veil-soft); }
+.edge-both .p-frame.on::after { box-shadow: var(--p-sh-active); }
+/* 빈 칸에는 막을 씌우지 않는다 — 비어 있다는 것 자체가 이미 옅다 */
+.edge-fade .p-frame.empty::after, .edge-both .p-frame.empty::after { background: none; }
+/* 작업줄 icon hover 때의 칸 강조 — 선 대신 강조색 빛 */
+.edge-shadow .p-frame.hover::after, .edge-fade .p-frame.hover::after, .edge-both .p-frame.hover::after {
+  box-shadow: var(--p-sh-hover); background: var(--p-accent-bg); }
+/* 사이드카의 판 — 테두리 선 대신 판이 그릇에서 살짝 떠 보이는 바깥 그림자(3px 테 안에 다 들어간다) + 칸과 같은 안쪽 모양 */
+.edge-shadow .p-slot > .p-frame, .edge-fade .p-slot > .p-frame, .edge-both .p-slot > .p-frame {
+  border-color: transparent; box-shadow: var(--p-sh-lift); }
+.edge-shadow .p-slot > .p-frame.on, .edge-fade .p-slot > .p-frame.on, .edge-both .p-slot > .p-frame.on,
+.edge-shadow .p-slot > .p-frame.hover, .edge-fade .p-slot > .p-frame.hover, .edge-both .p-slot > .p-frame.hover {
+  border-color: transparent; }
+.edge-shadow .p-slot > .p-frame.on::after, .edge-both .p-slot > .p-frame.on::after { box-shadow: var(--p-sh-active); }
+.edge-shadow .p-slot > .p-frame.empty, .edge-fade .p-slot > .p-frame.empty, .edge-both .p-slot > .p-frame.empty {
+  box-shadow: none; border: 1px dashed var(--p-divider); }
